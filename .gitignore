@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+.AppleDouble
+
+# Личные настройки Xcode
+xcuserdata/
+*.xcuserstate
+
+# Результаты локальной сборки
+DerivedData/
+build/
+.build/
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Общие настройки проекта остаются в Git:
+# project.pbxproj, shared schemes и Package.resolved не игнорируем.
