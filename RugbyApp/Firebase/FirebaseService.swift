@@ -1,12 +1,3 @@
-<<<<<<< HEAD
-
-=======
-//
-//  FirebaseService.swift
-//  RugbyApp
-//
-//  Created by marcel on 05.12.2026.
-//
 import Foundation
 import FirebaseFirestore
 
@@ -39,4 +30,3 @@ final class FirebaseService {
         return matches
     }
 }
->>>>>>> d11ba3276972ea537aa4cc1b7cb7d7ef29b38a87
