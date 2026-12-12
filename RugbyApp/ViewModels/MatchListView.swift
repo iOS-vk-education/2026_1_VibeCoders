@@ -37,10 +37,15 @@ struct MatchListView: View {
                 }
                 else {
                     ScrollView {
-                        VStack(spacing: 0) {
+                        LazyVStack(spacing: 2) {
                             ForEach(viewModel.matches) { match in
-                                MatchRowView(match: match)
-                                    .padding(.horizontal, 2)
+                                NavigationLink {
+                                    StatisticsView(match: match)
+                                } label: {
+                                    MatchRowView(match: match)
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.horizontal, 2)
                             }
                         }
                     }
