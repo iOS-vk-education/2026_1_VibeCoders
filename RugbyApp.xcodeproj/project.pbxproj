@@ -18,9 +18,32 @@
 		1FFA2DA530C0443D0027F32E /* RugbyParserDemo.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = RugbyParserDemo.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		9F5E3F2130CD880A00316D42 /* Exceptions for "RugbyApp" folder in "RugbyApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+			);
+			target = 1FCEC7D230AD129400B6CB7D /* RugbyApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		9F5E3F2230CD880A00316D42 /* Exceptions for "RugbyApp" folder in "Copy Bundle Resources" phase from "RugbyApp" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 1FCEC7D130AD129400B6CB7D /* Resources */;
+			membershipExceptions = (
+				Data/MockTournaments.swift,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		1FCEC7D530AD129400B6CB7D /* RugbyApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				9F5E3F2130CD880A00316D42 /* Exceptions for "RugbyApp" folder in "RugbyApp" target */,
+				9F5E3F2230CD880A00316D42 /* Exceptions for "RugbyApp" folder in "Copy Bundle Resources" phase from "RugbyApp" target */,
+			);
 			path = RugbyApp;
 			sourceTree = "<group>";
 		};
