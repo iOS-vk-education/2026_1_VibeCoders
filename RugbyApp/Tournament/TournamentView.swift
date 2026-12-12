@@ -12,10 +12,6 @@ struct TournamentRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tournament.name)
                     .font(.headline)
-
-                Text("Таблиц: \(tournament.tables.count)")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
             }
 
             Spacer()

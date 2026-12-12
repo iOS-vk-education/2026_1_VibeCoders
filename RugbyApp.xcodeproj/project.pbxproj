@@ -22,7 +22,6 @@
 		9F5E3F2130CD880A00316D42 /* Exceptions for "RugbyApp" folder in "RugbyApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Data/MockTournaments.swift,
 			);
 			target = 1FCEC7D230AD129400B6CB7D /* RugbyApp */;
 		};
