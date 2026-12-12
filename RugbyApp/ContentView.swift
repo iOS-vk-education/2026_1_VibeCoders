@@ -22,7 +22,7 @@ struct ContentView: View {
                     .tabItem {
                         Label("Матчи", systemImage: "sportscourt.fill")
                     }
-                TournamentView()
+                TournamentListView()
                     .tabItem {
                         Label("Турниры", systemImage: "trophy.fill")
                     }
