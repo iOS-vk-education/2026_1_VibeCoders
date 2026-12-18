@@ -15,9 +15,10 @@ struct Match: Identifiable, Codable {
     var date: Date
     var tournament: String
     var round: String
+    var statistics: Statistics?
     
     init (id: String, homeTeam: Team, awayTeam: Team, homeScore: Int? = nil,
-          awayScore: Int? = nil, date: Date = .now, tournament: String, round: String) {
+          awayScore: Int? = nil, date: Date = .now, tournament: String, round: String, statistics: Statistics? = nil) {
         self.id = id
         self.homeTeam = homeTeam
         self.awayTeam = awayTeam
@@ -26,5 +27,6 @@ struct Match: Identifiable, Codable {
         self.date = date
         self.tournament = tournament
         self.round = round
+        self.statistics = statistics
     }
 }
