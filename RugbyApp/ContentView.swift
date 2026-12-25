@@ -1,9 +1,3 @@
-//
-//  ContentView.swift
-//  RugbyApp
-//
-//  Created by marcel on 18.11.2026.
-//
 
 import SwiftUI
 
@@ -16,8 +10,8 @@ struct ContentView: View {
             TabView {
                 NewsView()
                     .tabItem {
-                    Label("Новости", systemImage: "newspaper.fill")
-                                }
+                        Label("Новости", systemImage: "newspaper.fill")
+                    }
                 MatchListView()
                     .tabItem {
                         Label("Матчи", systemImage: "sportscourt.fill")
