@@ -58,7 +58,7 @@ struct MatchListView: View {
         }
         .preferredColorScheme(.dark)
         .task {
-            await viewModel.updateFirebaseFromParser()
+            await viewModel.loadScreenData()
         }
     }
 }

@@ -1,9 +1,4 @@
-//
-//  MatchesData.swift
-//  RugbyApp
-//
-//  Created by marcel on 21.11.2026.
-//
+
 import Foundation
 
 struct MatchesData {
@@ -18,5 +13,14 @@ struct MatchesData {
     static let zastava = Team(id: "zastava", name: "ЗАС", photo: "Zastava")
     static let shtorm = Team(id: "shtorm", name: "БШ", photo: "Shtorm")
     static let lokomotiv = Team(id: "lokomotiv", name: "ЛОК", photo: "Lokomotiv")
-    
+    static let slava = Team(id: "slava", name: "СЛА", photo: "Slava")
+    static let mgtu = Team(id: "mgtu", name: "МГТУ", photo: "Mgtu")
+    static let rotor = Team(id: "rotor", name: "РОТ", photo: "Rotor")
+    static let spartak = Team(id: "spartak", name: "СПА", photo: "Spartak")
+    static let cska = Team(id: "cska", name: "ЦСКА", photo: "Cska")
+    static let primorets = Team(id: "primorets", name: "ПРИ", photo: "Primorets")
+    static let krasnodar = Team(id: "krasnodar", name: "КРА", photo: "Krasnodar")
+    static let mar = Team(id: "mar", name: "МАР", photo: "Mar")
+    static let himik = Team(id: "himik", name: "ХИМ", photo: "Himik")
+    static let sibir = Team(id: "sibir", name: "СИБ", photo: "Sibir")
 }
