@@ -8,6 +8,50 @@ final class MatchesViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     
+    private let refreshInterval: TimeInterval = 6 * 60 * 60
+    private let lastRefreshKey = "lastSuccessfulRugbyRefresh"
+    
+    private var refreshTask: Task<Void, Never>?
+    
+    func loadScreenData() async {
+        await loadFromFirebase()
+        startBackgroundRefreshIfNeeded()
+    }
+    
+    func startBackgroundRefreshIfNeeded() {
+        guard refreshTask == nil else {
+            print("Обновление уже идет")
+            return
+        }
+        
+        let lastRefresh = UserDefaults.standard.object(
+            forKey: lastRefreshKey
+        ) as? Date
+        
+        let shouldRefresh: Bool
+        if let lastRefresh {
+            let elapsedTime = Date().timeIntervalSince(lastRefresh)
+            shouldRefresh = elapsedTime >= refreshInterval
+        }
+        else {
+            shouldRefresh = true
+        }
+        
+        guard shouldRefresh == true else {
+            print("Ещё не прошло нужное время")
+            return
+        }
+        
+        print("Запускаем фоновое обновление...")
+        refreshTask = Task(priority: .background) {
+            [weak self] in
+            guard let self else { return }
+            await self.updateFirebaseFromParser()
+            self.refreshTask = nil
+        }
+        
+    }
+    
     func loadFromFirebase () async {
         isLoading = true
         errorMessage = nil
@@ -24,26 +68,35 @@ final class MatchesViewModel: ObservableObject {
         }
     }
     
+    
     func updateFirebaseFromParser() async {
+        guard !isLoading else { return }
+
         isLoading = true
         errorMessage = nil
-        
+
         defer {
             isLoading = false
         }
-        
+
         do {
-            let rugbyMatches = try await RugbyMatches.load()
-            let convertedMatches = try rugbyMatches.map {
-                try MatchMapper.map($0)
-            }
-            
-            try await FirebaseService.shared.saveMatches(matches: convertedMatches)
+            let result = try await RugbyImportService.shared.importYear(2026)
+
             matches = try await FirebaseService.shared.fetchMatches()
-        }
-        catch {
+
+            print("""
+            ========== ОБНОВЛЕНИЕ ЗАВЕРШЕНО ==========
+            Найдено: \(result.loaded)
+            Сохранено: \(result.saved)
+            Пропущено: \(result.skipped)
+            Всего в Firebase: \(matches.count)
+            =========================================
+            """)
+
+        } catch {
             errorMessage = error.localizedDescription
-            print("Ошибка обновления матчей \(error)")
+            print("Ошибка обновления матчей: \(error.localizedDescription)")
         }
     }
+
 }

@@ -5,9 +5,17 @@ final class FirebaseService {
     static let shared = FirebaseService()
     private let db = Firestore.firestore()
     private let matchesCollection = "matches"
-    
+    private let tournamentsCollection = "tournaments"
     private init() {}
     
+    func saveMatch (match: Match) async throws {
+        let data = try Firestore.Encoder().encode(match)
+        try await db
+            .collection(matchesCollection)
+            .document(match.id)
+            .setData(data)
+        
+    }
     func saveMatches (matches: [Match]) async throws {
         let encoder = Firestore.Encoder()
         
@@ -17,7 +25,7 @@ final class FirebaseService {
             for match in matches[startIndex..<endIndex] {
                 let data = try encoder.encode(match)
                 let document = db.collection(matchesCollection).document(match.id)
-                batch.setData(data, forDocument: document)
+                batch.setData(data, forDocument: document, merge: true)
             }
             try await batch.commit()
         }
@@ -29,4 +37,5 @@ final class FirebaseService {
         }
         return matches
     }
+    
 }

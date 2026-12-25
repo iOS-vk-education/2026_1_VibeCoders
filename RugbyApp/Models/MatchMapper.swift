@@ -1,9 +1,3 @@
-//
-//  MatchMapper.swift
-//  RugbyApp
-//
-//  Created by marcel on 02.12.2026.
-//
 
 import Foundation
 
@@ -71,7 +65,39 @@ enum MatchMapper {
             "балтийскийшторм": MatchesData.shtorm,
             
             "lokomotiv": MatchesData.lokomotiv,
-            "локомотив": MatchesData.lokomotiv
+            "локомотив": MatchesData.lokomotiv,
+            
+            "slavamar": MatchesData.slava,
+            "слава": MatchesData.slava,
+            "slava": MatchesData.slava,
+            "славамар": MatchesData.slava,
+            
+            "mgtu": MatchesData.mgtu,
+            "мгту": MatchesData.mgtu,
+            
+            "rotor": MatchesData.rotor,
+            "ротор": MatchesData.rotor,
+            
+            "primorets": MatchesData.primorets,
+            "приморец": MatchesData.primorets,
+            "primoretsolimpiyskiyenadezhdy": MatchesData.primorets,
+            "приморецолимпийскиенадежды": MatchesData.primorets,
+            
+            "cska": MatchesData.cska,
+            "цска": MatchesData.cska,
+            
+            "spartak": MatchesData.spartak,
+            "спартак": MatchesData.spartak,
+            
+            "mar": MatchesData.mar,
+            "мар": MatchesData.mar,
+            "moskovskayaakademiyaregbi": MatchesData.mar,
+            
+            "himik": MatchesData.himik,
+            "химик": MatchesData.himik,
+            
+            "sibir": MatchesData.sibir,
+            "сибирь": MatchesData.sibir
         ]
         guard let team = teams[normalizedName] else {
             throw MapperError.unknownTeam(sourceName)
