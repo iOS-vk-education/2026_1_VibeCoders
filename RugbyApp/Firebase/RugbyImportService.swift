@@ -13,7 +13,7 @@ final class RugbyImportService {
         
         print("========== НАЧАЛО ИМПОРТА \(year) ==========")
         
-        let rugbyMatches = try await RugbyMatches.loadAll(year: year)
+        let rugbyMatches = try await RugbyMatches.loadLast(days: 7)
         
         print("Всего найдено матчей: \(rugbyMatches.count)")
         

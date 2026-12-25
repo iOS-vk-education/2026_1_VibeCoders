@@ -35,7 +35,10 @@ final class FirebaseService {
         let matches = try snapshot.documents.map {
             document in try document.data(as: Match.self)
         }
-        return matches
+        let filteredMatches = matches.filter { match in
+            RugbyTournamentFilter.contains(match.tournament)
+        }
+        return filteredMatches
     }
     
 }

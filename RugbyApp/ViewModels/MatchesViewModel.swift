@@ -60,7 +60,12 @@ final class MatchesViewModel: ObservableObject {
             isLoading = false
         }
         do {
-            matches = try await FirebaseService.shared.fetchMatches()
+            let allMatches = try await FirebaseService.shared.fetchMatches()
+            
+            matches = allMatches.filter { match in
+                RugbyTournamentFilter.contains(match.tournament)
+            }
+            
             print("Загружено из Firebase: \(matches.count) матчей")
         } catch {
             errorMessage = error.localizedDescription
@@ -71,19 +76,19 @@ final class MatchesViewModel: ObservableObject {
     
     func updateFirebaseFromParser() async {
         guard !isLoading else { return }
-
+        
         isLoading = true
         errorMessage = nil
-
+        
         defer {
             isLoading = false
         }
-
+        
         do {
             let result = try await RugbyImportService.shared.importYear(2026)
-
+            
             matches = try await FirebaseService.shared.fetchMatches()
-
+            
             print("""
             ========== ОБНОВЛЕНИЕ ЗАВЕРШЕНО ==========
             Найдено: \(result.loaded)
@@ -92,11 +97,11 @@ final class MatchesViewModel: ObservableObject {
             Всего в Firebase: \(matches.count)
             =========================================
             """)
-
+            
         } catch {
             errorMessage = error.localizedDescription
             print("Ошибка обновления матчей: \(error.localizedDescription)")
         }
     }
-
+    
 }

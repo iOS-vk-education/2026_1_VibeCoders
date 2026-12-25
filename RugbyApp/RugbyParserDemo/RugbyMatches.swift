@@ -132,10 +132,69 @@ enum RugbyMatches {
         
     }
     
-    
-    private static func loadDate(
-        _ date: String
-    ) async throws -> [RugbyMatch] {
+    static func loadLast(days: Int = 7, from date: Date = Date()) async throws -> [RugbyMatch] {
+        let calendar = Calendar.current
+        
+        guard days > 0 else {
+            return []
+        }
+        
+        let today = calendar.startOfDay(for: date)
+        
+        guard let startDate = calendar.date(
+            byAdding: .day,
+            value: -(days - 1),
+            to: today
+        ) else {
+            throw RugbyLoadError.invalidEncoding
+        }
+        
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        
+        var allMatches: [RugbyMatch] = []
+        var ids = Set<String>()
+        
+        for offset in 0..<days {
+            try Task.checkCancellation()
+            
+            guard let currentDate = calendar.date(
+                byAdding: .day,
+                value: offset,
+                to: startDate
+            ) else {
+                continue
+            }
+            
+            let dateString = formatter.string(from: currentDate)
+            
+            print("Загружаем матчи за: \(dateString)")
+            
+            let dailyMatches = try await loadDate(dateString)
+            
+            for match in dailyMatches {
+                guard RugbyTournamentFilter.contains(match.tournament) else {
+                    continue
+                }
+                
+                if ids.insert(match.id).inserted {
+                    allMatches.append(match)
+                }
+            }
+            
+            if offset < days - 1 {
+                try await Task.sleep(nanoseconds: 250_000_000)
+            }
+        }
+        
+        print("Всего найдено матчей за последние \(days) дней: \(allMatches.count)")
+        
+        return allMatches
+    }
+
+    private static func loadDate(_ date: String) async throws -> [RugbyMatch] {
         
         var request = URLRequest(url: source)
         request.httpMethod = "POST"
@@ -162,8 +221,8 @@ enum RugbyMatches {
         )
         
         let body = """
-        filter%5Btournament%5D=none&filter%5Bdate%5D=\(date)&filter%5Bweek%5D=&action=matches_filter
-        """
+            filter%5Btournament%5D=none&filter%5Bdate%5D=\(date)&filter%5Bweek%5D=&action=matches_filter
+            """
         
         request.httpBody = Data(body.utf8)
         
@@ -240,7 +299,7 @@ enum RugbyMatches {
             throw error
         }
     }
-    
+
     static func parse(_ html: String) throws -> [RugbyMatch] {
         let document = try SwiftSoup.parse(html, pageURL.absoluteString)
         
@@ -343,7 +402,7 @@ enum RugbyMatches {
             catch {
                 print("ОШИБКА ОДНОЙ КАРТОЧКИ: \(error.localizedDescription)")
                 continue
-
+                
             }
         }
         return matches

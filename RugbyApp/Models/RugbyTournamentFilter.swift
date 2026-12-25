@@ -14,7 +14,7 @@ enum RugbyTournamentFilter {
         let normalizedTournament = normalize(tournament)
 
         return allowedTournaments.contains { allowed in
-            normalizedTournament.contains(normalize(allowed))
+            normalizedTournament == normalize(allowed)
         }
     }
 
