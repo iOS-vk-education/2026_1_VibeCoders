@@ -5,12 +5,12 @@ import SwiftSoup
 
 
 struct RugbyMatch: Identifiable, Codable, Sendable {
-
+    
     struct Score: Codable, Equatable, Sendable {
         let first: Int
         let second: Int
     }
-
+    
     let id: String
     let firstTeam: String
     let secondTeam: String
@@ -28,7 +28,7 @@ enum RugbyLoadError: LocalizedError {
     case httpStatus(Int)
     case invalidEncoding
     case changedMarkup
-
+    
     var errorDescription: String? {
         switch self {
         case .invalidResponse: return "The server did not return an HTTP response."
@@ -40,7 +40,7 @@ enum RugbyLoadError: LocalizedError {
 }
 
 enum RugbyMatches {
-
+    
     static let source = URL(string: "https://rugby.ru/matches/")!
     static func load() async throws -> [RugbyMatch] {
         var request = URLRequest(url: source)
@@ -57,7 +57,7 @@ enum RugbyMatches {
         }
         return try parse(html)
     }
-
+    
     static func parse(_ html: String) throws -> [RugbyMatch] {
         let document = try SwiftSoup.parse(html, source.absoluteString)
         let cards = try document.select("#matches_list > .matches-item .match_preview")
@@ -70,8 +70,8 @@ enum RugbyMatches {
             guard teams.size() == 2, details.size() >= 2,
                   let link = try card.select("a.match_preview-link[href]").first(),
                   let date = try card.select(".match_preview-tournament > div > span").first()
-            else { throw RugbyLoadError.changedMarkup }
-
+                    else { throw RugbyLoadError.changedMarkup }
+            
             let id = try link.absUrl("href")
             let firstTeam = try teams[0].select("span").text()
             let secondTeam = try teams[1].select("span").text()
@@ -83,8 +83,8 @@ enum RugbyMatches {
                   !round.isEmpty, !dateText.isEmpty,
                   let firstLogo = try logo(in: teams[0]),
                   let secondLogo = try logo(in: teams[1])
-            else { throw RugbyLoadError.changedMarkup }
-
+                    else { throw RugbyLoadError.changedMarkup }
+            
             let parts = try card.select(".match-time > time > span")
             var score: RugbyMatch.Score?
             if parts.size() == 3,
@@ -101,7 +101,7 @@ enum RugbyMatches {
         }
         return matches
     }
-
+    
     private static func logo(in team: Element) throws -> URL? {
         guard let image = try team.select("img[src]").first() else { return nil }
         return URL(string: try image.absUrl("src"))

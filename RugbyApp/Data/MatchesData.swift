@@ -1,9 +1,4 @@
-//
-//  MatchesData.swift
-//  RugbyApp
-//
-//  Created by marcel on 21.11.2026.
-//
+
 import Foundation
 
 struct MatchesData {

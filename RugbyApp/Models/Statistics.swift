@@ -1,24 +1,30 @@
 import Foundation
 
 struct ScoringEvent: Codable, Identifiable {
-    var id: String {
-        "\(playerSurname)-\(minute)"
-    }
+    var id: UUID
     let playerSurname: String
     let minute: Int
+    
+    init(
+        id: UUID = UUID(),
+        playerSurname: String,
+        minute: Int
+    ) {
+        self.id = id
+        self.playerSurname = playerSurname
+        self.minute = minute
+    }
 }
 
 struct TeamStatistics: Codable {
     
     let tries: [ScoringEvent]
     let conversions: [ScoringEvent]
-    let yellowCard: Int
-    let redCard: Int
-    let dropGoals: Int
-    let penaltyKick: [ScoringEvent]
-    let fifty22: Int
+    let yellowCardsCount: Int
+    let redCardsCount: Int
+    let dropGoalsCount: Int
+    let penaltyKicks: [ScoringEvent]
     
-   
 }
 
 struct Statistics: Codable {

@@ -1,9 +1,4 @@
-//
-//  Match.swift
-//  RugbyApp
-//
-//  Created by marcel on 18.11.2026.
-//
+
 import Foundation
 
 struct Match: Identifiable, Codable {
@@ -15,7 +10,7 @@ struct Match: Identifiable, Codable {
     var date: Date
     var tournament: String
     var round: String
-    var statistics: Statistics?
+    var statistics: Statistics? = nil
     
     init (id: String, homeTeam: Team, awayTeam: Team, homeScore: Int? = nil,
           awayScore: Int? = nil, date: Date = .now, tournament: String, round: String, statistics: Statistics? = nil) {

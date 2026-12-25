@@ -1,6 +1,4 @@
-//
-//  MatchesViewModel.swift
-//  RugbyApp
+
 import Foundation
 import Combine
 
