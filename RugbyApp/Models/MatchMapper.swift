@@ -116,13 +116,13 @@ enum MatchMapper {
         guard let url = URL(string: sourceURL) else {
             throw MapperError.invalidURL(sourceURL)
         }
-
+        
         let id = url.lastPathComponent
-
+        
         guard !id.isEmpty, id != "/" else {
             throw MapperError.invalidURL(sourceURL)
         }
-
+        
         return id
     }
     static func parseDate(_ value: String) throws -> Date {

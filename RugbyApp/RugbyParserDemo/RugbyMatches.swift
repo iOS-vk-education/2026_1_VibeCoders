@@ -39,6 +39,7 @@ enum RugbyLoadError: LocalizedError {
     }
 }
 
+
 private struct MatchesAJAXResponse: Decodable {
     let success: Bool
     let data: MatchesAJAXData
@@ -342,10 +343,12 @@ enum RugbyMatches {
             catch {
                 print("ОШИБКА ОДНОЙ КАРТОЧКИ: \(error.localizedDescription)")
                 continue
+
             }
         }
         return matches
     }
+
     private static func logo(in team: Element) throws -> URL? {
         guard let image = try team.select("img[src]").first() else { return nil }
         return URL(string: try image.absUrl("src"))

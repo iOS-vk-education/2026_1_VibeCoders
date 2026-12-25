@@ -1,10 +1,3 @@
-//
-//  ContentView.swift
-//  RugbyApp
-//
-//  Created by marcel on 18.11.2026.
-//
-
 import SwiftUI
 
 struct MatchRowView: View {
@@ -27,8 +20,8 @@ struct MatchRowView: View {
                         .hour()
                         .minute()
                 ))
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.7))
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
