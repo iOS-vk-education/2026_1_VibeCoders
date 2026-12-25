@@ -5,7 +5,7 @@ final class FirebaseService {
     static let shared = FirebaseService()
     private let db = Firestore.firestore()
     private let matchesCollection = "matches"
-    
+    private let tournamentsCollection = "tournaments"
     private init() {}
     
     func saveMatches (matches: [Match]) async throws {
@@ -28,5 +28,24 @@ final class FirebaseService {
             document in try document.data(as: Match.self)
         }
         return matches
+    }
+    func saveTournaments(_ tournaments: [Tournament]) async throws {
+        let encoder = Firestore.Encoder()
+
+        for tournament in tournaments {
+            let data = try encoder.encode(tournament)
+            let document = db.collection(tournamentsCollection).document(tournament.id)
+            try await document.setData(data)
+        }
+    }
+
+    func fetchTournaments() async throws -> [Tournament] {
+        let snapshot = try await db.collection(tournamentsCollection)
+            .order(by: "name")
+            .getDocuments()
+
+        return try snapshot.documents.map { document in
+            try document.data(as: Tournament.self)
+        }
     }
 }
