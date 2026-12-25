@@ -2,7 +2,8 @@ import SwiftUI
 
 struct MatchHeaderView: View {
     let match: Match
-    var body: some view {
+    
+    var body: some View {
         HStack(spacing: 8) {
             
             VStack(spacing: 8) {

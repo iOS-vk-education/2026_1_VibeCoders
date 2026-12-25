@@ -4,6 +4,7 @@ struct EventSectionView: View {
     let title: String
     let homeEvents: [ScoringEvent]
     let awayEvents: [ScoringEvent]
+    private let cardColor = Color.white.opacity(0.08)
     var body: some View {
         
         VStack(spacing: 14) {

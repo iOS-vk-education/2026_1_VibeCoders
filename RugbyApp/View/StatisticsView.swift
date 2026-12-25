@@ -5,10 +5,7 @@ struct StatisticsView: View {
     
     let match: Match
     
-    private var statistics: Statistics? {
-        match.statistics
-    }
-    
+
     private var statistics: Statistics {
         match.statistics ?? StatisticsData.demoStatistics
     }
@@ -107,6 +104,3 @@ struct StatisticsView: View {
     
 }
 
-#Preview {
-    StatisticsView()
-}
