@@ -34,10 +34,9 @@ struct ContentView1: View {
         }
         .padding(24)
     }
-
+    
     @MainActor
     private func runParser() async {
-
         guard !isLoading else { return }
 
         isLoading = true
@@ -48,9 +47,10 @@ struct ContentView1: View {
         }
 
         do {
+            let rugbyMatches = try await RugbyMatches.loadAll(year: 2026)
 
-            let result = try await RugbyImportService.shared.importYear(2026)
-
+            let result = try await RugbyImportService.shared.processAndSave(rugbyMatches)
+            
             status = """
             Импорт завершён!
 
@@ -59,10 +59,15 @@ struct ContentView1: View {
             Пропущено: \(result.skipped)
             """
 
+            print("""
+            ========== ИТОГ ИМПОРТА ==========
+            Найдено: \(result.loaded)
+            Сохранено: \(result.saved)
+            Пропущено: \(result.skipped)
+            """)
+
         } catch {
-
             status = "Ошибка импорта: \(error.localizedDescription)"
-
             print("ОШИБКА ИМПОРТА: \(error)")
         }
     }

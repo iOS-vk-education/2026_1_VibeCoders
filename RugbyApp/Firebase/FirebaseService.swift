@@ -8,14 +8,6 @@ final class FirebaseService {
     private let tournamentsCollection = "tournaments"
     private init() {}
     
-    func saveMatch (match: Match) async throws {
-        let data = try Firestore.Encoder().encode(match)
-        try await db
-            .collection(matchesCollection)
-            .document(match.id)
-            .setData(data)
-        
-    }
     func saveMatches (matches: [Match]) async throws {
         let encoder = Firestore.Encoder()
         
