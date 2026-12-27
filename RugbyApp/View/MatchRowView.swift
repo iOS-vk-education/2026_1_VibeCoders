@@ -41,7 +41,7 @@ struct MatchRowView: View {
                     .foregroundStyle(.white)
                     .font(.system(size: 24, weight: .semibold))
                     .multilineTextAlignment(.center)
-                    .frame(width: 80)
+                    .frame(width: 88)
                 HStack {
                     Text(match.awayTeam.name)
                         .foregroundStyle(.white)

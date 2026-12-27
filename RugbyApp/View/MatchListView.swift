@@ -37,7 +37,7 @@ struct MatchListView: View {
                 }
                 else {
                     ScrollView {
-                        LazyVStack(spacing: 2) {
+                        LazyVStack(spacing: 0) {
                             ForEach(viewModel.matches) { match in
                                 
                                 if match.statistics != nil {
@@ -70,11 +70,11 @@ struct MatchListView: View {
         }
         .preferredColorScheme(.dark)
         .task {
-            await viewModel.updateFirebaseFromParser()
+            await viewModel.loadScreenData()
         }
     }
 }
 
 #Preview {
-    ContentView()
+    MatchListView()
 }
