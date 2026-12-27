@@ -33,4 +33,30 @@ final class FirebaseService {
         return filteredMatches
     }
     
+    func saveMatchStatistics(
+        statistics: Statistics,
+        matchId: String
+    ) async throws {
+
+        let data = try Firestore.Encoder().encode(statistics)
+
+        try await db.collection("matchStatistics")
+            .document(matchId)
+            .setData(data, merge: true)
+    }
+    
+    func fetchMatchStatistics(
+        matchId: String
+    ) async throws -> Statistics? {
+
+        let document = try await db.collection("matchStatistics")
+            .document(matchId)
+            .getDocument()
+
+        guard document.exists else {
+            return nil
+        }
+
+        return try document.data(as: Statistics.self)
+    }
 }

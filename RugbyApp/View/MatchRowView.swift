@@ -67,7 +67,6 @@ struct MatchRowView: View {
         .background(Color.white.opacity(0.1))
         .cornerRadius(12)
         .frame(maxWidth: .infinity)
-        Spacer()
     }
 }
 

@@ -4,12 +4,13 @@ import SwiftUI
 struct StatisticsView: View {
     
     let match: Match
-    
+    @State private var statistics: Statistics?
+    @State private var isLoading = true
+    @State private var errorMessage: String?
 
-    private var statistics: Statistics {
-        match.statistics ?? StatisticsData.demoStatistics
+    private var displayedStatistics: Statistics {
+        statistics ?? StatisticsData.demoStatistics
     }
-    
     
     private let backgroundColor = Color(
         red: 0.05,
@@ -18,6 +19,24 @@ struct StatisticsView: View {
     )
     
     private let cardColor = Color.white.opacity(0.08)
+    
+    @MainActor
+    private func loadStatistics() async {
+
+        isLoading = true
+        defer {
+            isLoading = false
+        }
+
+        do {
+            statistics = try await FirebaseService.shared.fetchMatchStatistics(
+                matchId: match.id
+            )
+
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
     
     var body: some View {
         
@@ -37,38 +56,38 @@ struct StatisticsView: View {
                     
                     StatisticsRowView(
                         title: "Попытки",
-                        home: statistics.home.tries.count,
-                        away: statistics.away.tries.count
+                        home: displayedStatistics.home.tries.count,
+                        away: displayedStatistics.away.tries.count
                     )
                     
                     StatisticsRowView(
                         title: "Реализации",
-                        home: statistics.home.conversions.count,
-                        away: statistics.away.conversions.count
+                        home: displayedStatistics.home.conversions.count,
+                        away: displayedStatistics.away.conversions.count
                     )
                     
                     StatisticsRowView(
                         title: "Жёлтые карточки",
-                        home: statistics.home.yellowCardsCount,
-                        away: statistics.away.yellowCardsCount
+                        home: displayedStatistics.home.yellowCardsCount,
+                        away: displayedStatistics.away.yellowCardsCount
                     )
                     
                     StatisticsRowView(
                         title: "Красные карточки",
-                        home: statistics.home.redCardsCount,
-                        away: statistics.away.redCardsCount
+                        home: displayedStatistics.home.redCardsCount,
+                        away: displayedStatistics.away.redCardsCount
                     )
                     
                     StatisticsRowView(
                         title: "Дроп-гoлы",
-                        home: statistics.home.dropGoalsCount,
-                        away: statistics.away.dropGoalsCount
+                        home: displayedStatistics.home.dropGoalsCount,
+                        away: displayedStatistics.away.dropGoalsCount
                     )
                     
                     StatisticsRowView(
                         title: "Штрафные",
-                        home: statistics.home.penaltyKicks.count,
-                        away: statistics.away.penaltyKicks.count
+                        home: displayedStatistics.home.penaltyKicks.count,
+                        away: displayedStatistics.away.penaltyKicks.count
                     )
                     
                     
@@ -79,20 +98,20 @@ struct StatisticsView: View {
                 
                 EventSectionView(
                     title: "ПОПЫТКИ",
-                    homeEvents: statistics.home.tries,
-                    awayEvents: statistics.away.tries
+                    homeEvents: displayedStatistics.home.tries,
+                    awayEvents: displayedStatistics.away.tries
                 )
                 
                 EventSectionView(
                     title: "РЕАЛИЗАЦИИ",
-                    homeEvents: statistics.home.conversions,
-                    awayEvents: statistics.away.conversions
+                    homeEvents: displayedStatistics.home.conversions,
+                    awayEvents: displayedStatistics.away.conversions
                 )
                 
                 EventSectionView(
                     title: "ШТРАФНЫЕ",
-                    homeEvents: statistics.home.penaltyKicks,
-                    awayEvents: statistics.away.penaltyKicks
+                    homeEvents: displayedStatistics.home.penaltyKicks,
+                    awayEvents: displayedStatistics.away.penaltyKicks
                 )
             }
             .padding()
@@ -100,6 +119,9 @@ struct StatisticsView: View {
         .background(backgroundColor.ignoresSafeArea())
         .navigationTitle("Статистика")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await loadStatistics()
+        }
     }
     
 }

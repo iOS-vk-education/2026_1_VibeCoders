@@ -37,10 +37,11 @@ struct MatchListView: View {
                 }
                 else {
                     ScrollView {
-                        LazyVStack(spacing: 0) {
+                        LazyVStack(spacing: 2) {
                             ForEach(viewModel.matches) { match in
                                 
-                                if match.statistics != nil {
+                                if match.tournament.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    == "Чемпионат России 2026" {
                                     
                                     NavigationLink {
                                         StatisticsView(match: match)
@@ -67,11 +68,11 @@ struct MatchListView: View {
             .toolbarBackground(Color(red: 0.05, green: 0.1, blue: 0.25), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .task {
+                await viewModel.loadScreenData()
+            }
         }
         .preferredColorScheme(.dark)
-        .task {
-            await viewModel.loadScreenData()
-        }
     }
 }
 

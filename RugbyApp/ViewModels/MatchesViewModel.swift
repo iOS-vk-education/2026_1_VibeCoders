@@ -12,6 +12,11 @@ final class MatchesViewModel: ObservableObject {
     private let refreshInterval: TimeInterval = 6 * 60 * 60
     private let lastRefreshKey = "lastSuccessfulRugbyRefresh"
 
+    private let statisticsLastRefreshKey =
+        "lastSuccessfulRugbyStatisticsRefresh"
+
+    private var statisticsRefreshTask: Task<Void, Never>?
+
     private var refreshTask: Task<Void, Never>?
 
     func loadScreenData() async {
@@ -21,6 +26,8 @@ final class MatchesViewModel: ObservableObject {
         await loadFromFirebase()
 
         startBackgroundRefreshIfNeeded()
+        
+        startStatisticsRefreshIfNeeded()
     }
 
 
@@ -106,7 +113,44 @@ final class MatchesViewModel: ObservableObject {
             self.refreshTask = nil
         }
     }
+    
+    private func startStatisticsRefreshIfNeeded() {
+        guard statisticsRefreshTask == nil else {
+            return
+        }
 
+        let lastRefresh = UserDefaults.standard.object(
+            forKey: statisticsLastRefreshKey
+        ) as? Date
+
+        if let lastRefresh,
+           Date().timeIntervalSince(lastRefresh) < refreshInterval {
+            print("Статистика обновлялась менее 6 часов назад")
+            return
+        }
+
+        print("Запускаем обновление статистики")
+
+        statisticsRefreshTask = Task(priority: .background) {
+            defer {
+                statisticsRefreshTask = nil
+            }
+
+            do {
+                try await RugbyStatisticsImporter.shared.import2026Statistics()
+
+                UserDefaults.standard.set(
+                    Date(),
+                    forKey: statisticsLastRefreshKey
+                )
+
+                print("Дата успешного обновления статистики сохранена")
+
+            } catch {
+                print("Ошибка обновления статистики: \(error)")
+            }
+        }
+    }
 
     func updateFirebaseFromParser() async {
 
