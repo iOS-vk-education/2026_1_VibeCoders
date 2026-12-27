@@ -2,6 +2,17 @@
 import Foundation
 import Combine
 
+private enum MatchImportError: LocalizedError {
+    case mappingFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .mappingFailed:
+            return "Не все матчи удалось преобразовать в модель приложения."
+        }
+    }
+}
+
 @MainActor
 final class MatchesViewModel: ObservableObject {
 
@@ -109,7 +120,6 @@ final class MatchesViewModel: ObservableObject {
 
 
     func updateFirebaseFromParser() async {
-
         guard !isLoading else { return }
 
         isLoading = true
@@ -119,14 +129,50 @@ final class MatchesViewModel: ObservableObject {
         }
 
         do {
+            // 1. Запускаем настоящий парсер rugby.ru
+            print("========== ОБНОВЛЕНИЕ МАТЧЕЙ ==========")
+            print("Начинаем парсинг за последние 7 дней")
+
+            let rugbyMatches = try await RugbyMatches.loadLast(days: 7)
+
+            print("Получено матчей с rugby.ru: \(rugbyMatches.count)")
+
+            // 2. Преобразуем RugbyMatch в Match
+            var convertedMatches: [Match] = []
+            var mappingErrors = 0
+
+            for rugbyMatch in rugbyMatches {
+                do {
+                    let match = try MatchMapper.map(rugbyMatch)
+                    convertedMatches.append(match)
+                } catch {
+                    mappingErrors += 1
+                    print("""
+                    Ошибка преобразования матча:
+                    \(rugbyMatch.firstTeam) — \(rugbyMatch.secondTeam)
+                    Причина: \(error.localizedDescription)
+                    """)
+                }
+            }
+
+            print("Успешно преобразовано: \(convertedMatches.count)")
+            print("Ошибок преобразования: \(mappingErrors)")
+
+            guard mappingErrors == 0 else {
+                throw MatchImportError.mappingFailed
+            }
+
+            try await FirebaseService.shared.saveMatches(
+                matches: convertedMatches
+            )
+
+            print("Матчи успешно сохранены в Firebase")
 
             let firebaseMatches = try await FirebaseService.shared.fetchMatches()
 
-            let filteredMatches = firebaseMatches.filter {
+            matches = firebaseMatches.filter {
                 RugbyTournamentFilter.contains($0.tournament)
             }
-
-            matches = filteredMatches
 
             try LocalMatchesCache.shared.save(matches)
 
@@ -137,11 +183,13 @@ final class MatchesViewModel: ObservableObject {
 
             errorMessage = nil
 
-            print("Обновление завершено. Всего матчей: \(matches.count)")
+            print("Обновление завершено")
+            print("Всего матчей в Firebase: \(matches.count)")
+            print("Дата последнего обновления сохранена")
+            print("========== КОНЕЦ ОБНОВЛЕНИЯ ==========")
 
         } catch {
-
-            print("Ошибка обновления: \(error.localizedDescription)")
+            print("Ошибка обновления матчей: \(error.localizedDescription)")
 
             if matches.isEmpty {
                 errorMessage = error.localizedDescription
