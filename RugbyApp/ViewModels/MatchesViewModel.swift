@@ -2,22 +2,93 @@
 import Foundation
 import Combine
 
+enum StatisticsImportError: LocalizedError {
+    case noMatches
+    case incompleteImport(saved: Int, failed: Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .noMatches:
+            return "Не найдены матчи для загрузки статистики"
+
+        case let .incompleteImport(saved, failed):
+            return """
+            Импорт статистики завершился не полностью.
+            Сохранено: \(saved), ошибок: \(failed).
+            """
+        }
+    }
+}
+
+enum MatchImportError: LocalizedError {
+    case mappingFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .mappingFailed:
+            return "Не удалось преобразовать некоторые матчи."
+        }
+    }
+}
+
 @MainActor
 final class MatchesViewModel: ObservableObject {
 
     @Published var matches: [Match] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
-
+    @Published var isFilterPresented = false
+    
+    
     private let refreshInterval: TimeInterval = 6 * 60 * 60
     private let lastRefreshKey = "lastSuccessfulRugbyRefresh"
 
     private let statisticsLastRefreshKey =
         "lastSuccessfulRugbyStatisticsRefresh"
+    private var filterViewModelCancellable: AnyCancellable?
 
     private var statisticsRefreshTask: Task<Void, Never>?
 
     private var refreshTask: Task<Void, Never>?
+    
+    @Published var filterViewModel: MatchFilterViewModel
+    
+    @Published var selectedMatch: Match?
+    @Published var isStatisticsPresented = false
+    @Published var statisticsError: String?
+
+    func openStatistics(for match: Match) async {
+        do {
+            let statistics = try await FirebaseService.shared
+                .fetchMatchStatistics(matchId: match.id)
+
+            guard let statistics, statistics.hasRealData else {
+                print("У матча \(match.id) нет реальной статистики")
+                return
+            }
+
+            selectedMatch = match
+            isStatisticsPresented = true
+
+        } catch {
+            statisticsError = error.localizedDescription
+            print("Ошибка загрузки статистики: \(error)")
+        }
+    }
+    
+    init() {
+        self.matches = []
+        self.filterViewModel = MatchFilterViewModel(matches: [])
+        filterViewModelCancellable = filterViewModel.objectWillChange
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+    }
+    
+    func updateMatches(_ matches: [Match]) {
+        self.matches = matches
+        filterViewModel.updateMatches(matches)
+    }
 
     func loadScreenData() async {
 
@@ -37,9 +108,10 @@ final class MatchesViewModel: ObservableObject {
             let cachedMatches = try LocalMatchesCache.shared.load()
 
             if !cachedMatches.isEmpty {
-                matches = cachedMatches.filter {
+                let filteredMatches = cachedMatches.filter {
                     RugbyTournamentFilter.contains($0.tournament)
                 }
+                updateMatches(filteredMatches)
             }
 
         } catch {
@@ -57,8 +129,8 @@ final class MatchesViewModel: ObservableObject {
                 RugbyTournamentFilter.contains($0.tournament)
             }
 
-            matches = filteredMatches
-
+            updateMatches(filteredMatches)
+            
             try LocalMatchesCache.shared.save(matches)
 
             errorMessage = nil
@@ -153,43 +225,80 @@ final class MatchesViewModel: ObservableObject {
     }
 
     func updateFirebaseFromParser() async {
+            guard !isLoading else { return }
 
-        guard !isLoading else { return }
+            isLoading = true
 
-        isLoading = true
-
-        defer {
-            isLoading = false
-        }
-
-        do {
-
-            let firebaseMatches = try await FirebaseService.shared.fetchMatches()
-
-            let filteredMatches = firebaseMatches.filter {
-                RugbyTournamentFilter.contains($0.tournament)
+            defer {
+                isLoading = false
             }
 
-            matches = filteredMatches
+            do {
+                print("========== ОБНОВЛЕНИЕ МАТЧЕЙ ==========")
+                print("Начинаем парсинг за последние 7 дней")
 
-            try LocalMatchesCache.shared.save(matches)
+                let rugbyMatches = try await RugbyMatches.loadLast(days: 7)
 
-            UserDefaults.standard.set(
-                Date(),
-                forKey: lastRefreshKey
-            )
+                print("Получено матчей с rugby.ru: \(rugbyMatches.count)")
 
-            errorMessage = nil
+                var convertedMatches: [Match] = []
+                var mappingErrors = 0
 
-            print("Обновление завершено. Всего матчей: \(matches.count)")
+                for rugbyMatch in rugbyMatches {
+                    do {
+                        let match = try MatchMapper.map(rugbyMatch)
+                        convertedMatches.append(match)
+                    } catch {
+                        mappingErrors += 1
+                        print("""
+                        Ошибка преобразования матча:
+                        \(rugbyMatch.firstTeam) — \(rugbyMatch.secondTeam)
+                        Причина: \(error.localizedDescription)
+                        """)
+                    }
+                }
 
-        } catch {
+                print("Успешно преобразовано: \(convertedMatches.count)")
+                print("Ошибок преобразования: \(mappingErrors)")
 
-            print("Ошибка обновления: \(error.localizedDescription)")
+                guard mappingErrors == 0 else {
+                    throw MatchImportError.mappingFailed
+                }
+                
+                try await FirebaseService.shared.saveMatches(
+                    matches: convertedMatches
+                )
 
-            if matches.isEmpty {
-                errorMessage = error.localizedDescription
+                print("Матчи успешно сохранены в Firebase")
+
+                let firebaseMatches = try await FirebaseService.shared.fetchMatches()
+
+                let filteredMatches = firebaseMatches.filter {
+                    RugbyTournamentFilter.contains($0.tournament)
+                }
+
+                updateMatches(filteredMatches)
+
+                try LocalMatchesCache.shared.save(matches)
+
+                UserDefaults.standard.set(
+                    Date(),
+                    forKey: lastRefreshKey
+                )
+
+                errorMessage = nil
+
+                print("Обновление завершено")
+                print("Всего матчей в Firebase: \(matches.count)")
+                print("Дата последнего обновления сохранена")
+                print("========== КОНЕЦ ОБНОВЛЕНИЯ ==========")
+
+            } catch {
+                print("Ошибка обновления матчей: \(error.localizedDescription)")
+
+                if matches.isEmpty {
+                    errorMessage = error.localizedDescription
+                }
             }
         }
-    }
 }

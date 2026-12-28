@@ -6,7 +6,7 @@ struct MatchRowView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(match.round)
+                Text(match.round ?? "Без тура")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.7))
                 
@@ -17,8 +17,6 @@ struct MatchRowView: View {
                         .locale(Locale(identifier:"ru-RU"))
                         .day()
                         .month(.twoDigits)
-                        .hour()
-                        .minute()
                 ))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.7))

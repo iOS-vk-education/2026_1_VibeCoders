@@ -9,11 +9,11 @@ struct Match: Identifiable, Codable {
     var awayScore: Int?
     var date: Date
     var tournament: String
-    var round: String
+    var round: String?
     var statistics: Statistics? = nil
     
     init (id: String, homeTeam: Team, awayTeam: Team, homeScore: Int? = nil,
-          awayScore: Int? = nil, date: Date = .now, tournament: String, round: String, statistics: Statistics? = nil) {
+    awayScore: Int? = nil, date: Date = .now, tournament: String, round: String? = nil, statistics: Statistics? = nil) {
         self.id = id
         self.homeTeam = homeTeam
         self.awayTeam = awayTeam

@@ -30,7 +30,7 @@ struct MatchHeaderView: View {
                     .fixedSize()
                 
                 
-                Text(match.round)
+                Text(match.round ?? "Без тура")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.65))
             }

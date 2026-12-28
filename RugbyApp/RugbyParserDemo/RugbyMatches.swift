@@ -17,7 +17,7 @@ struct RugbyMatch: Identifiable, Codable, Sendable {
     let firstLogo: URL
     let secondLogo: URL
     let tournament: String
-    let round: String
+    let round: String?
     let dateText: String
     let score: Score?
 }
@@ -322,11 +322,6 @@ enum RugbyMatches {
                     continue
                 }
                 
-                guard details.size() >= 2 else {
-                    print("Пропущен матч: не найден тур")
-                    continue
-                }
-                
                 guard let link = try card.select("a.match_preview-link[href]").first() else {
                     print("Пропущен матч: нет ссылки")
                     continue
@@ -352,13 +347,24 @@ enum RugbyMatches {
                 let id = try link.absUrl("href")
                 let firstTeam = try teams[0].select("span").text()
                 let secondTeam = try teams[1].select("span").text()
-                let round = try details[1].text()
+                let roundText = details.size() >= 2
+                    ? try details[1].text()
+                    : ""
+
+                let round: String? = {
+                    let value = roundText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+                    guard !value.isEmpty, value != "-" else {
+                        return nil
+                    }
+
+                    return value
+                }()
                 let dateText = try date.text()
                 
                 guard !id.isEmpty,
                       !firstTeam.isEmpty,
                       !secondTeam.isEmpty,
-                      !round.isEmpty,
                       !dateText.isEmpty,
                       let firstLogo = try logo(in: teams[0]),
                       let secondLogo = try logo(in: teams[1]) else {

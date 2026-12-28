@@ -81,7 +81,6 @@ final class RugbyStatisticsImporter {
                 """)
             }
 
-            // Пауза между запросами
             try await Task.sleep(nanoseconds: 300_000_000)
         }
 
