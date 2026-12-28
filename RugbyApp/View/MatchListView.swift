@@ -37,10 +37,22 @@ struct MatchListView: View {
                 }
                 else {
                     ScrollView {
-                        VStack(spacing: 0) {
+                        LazyVStack(spacing: 0) {
                             ForEach(viewModel.matches) { match in
-                                MatchRowView(match: match)
-                                    .padding(.horizontal, 2)
+                                
+                                if match.statistics != nil {
+                                    
+                                    NavigationLink {
+                                        StatisticsView(match: match)
+                                    } label: {
+                                        MatchRowView(match: match)
+                                    }
+                                    .buttonStyle(.plain)
+                                    
+                                } else {
+                                    
+                                    MatchRowView(match: match)
+                                }
                             }
                         }
                     }
@@ -58,11 +70,11 @@ struct MatchListView: View {
         }
         .preferredColorScheme(.dark)
         .task {
-            await viewModel.updateFirebaseFromParser()
+            await viewModel.loadScreenData()
         }
     }
 }
 
 #Preview {
-    ContentView()
+    MatchListView()
 }

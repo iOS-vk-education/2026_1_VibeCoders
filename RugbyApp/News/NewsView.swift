@@ -2,26 +2,26 @@
 import SwiftUI
 
 struct NewsView: View {
-
+    
     @State private var news: [News] = []
-
+    
     private let service = NewsService()
-
+    
     var body: some View {
-
+        
         NavigationStack {
             List(news) { item in
-
+                
                 VStack(alignment: .leading, spacing: 8) {
-
+                    
                     Text(item.title)
                         .font(.headline)
                         .foregroundStyle(.white)
-
-//                    Text(item.date)
-//                        .font(.caption)
-//                        .foregroundStyle(.white.opacity(0.6))
-
+                    
+                    //                    Text(item.date)
+                    //                        .font(.caption)
+                    //                        .foregroundStyle(.white.opacity(0.6))
+                    
                     if let url = URL(string: item.url) {
                         Link("Открыть в Telegram", destination: url)
                     }

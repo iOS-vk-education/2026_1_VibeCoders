@@ -1,9 +1,4 @@
-//
-//  Team.swift
-//  RugbyApp
-//
-//  Created by marcel on 18.11.2026.
-//
+
 import Foundation
 
 struct Team: Identifiable, Codable {

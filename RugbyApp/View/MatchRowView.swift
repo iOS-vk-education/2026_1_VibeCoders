@@ -1,10 +1,3 @@
-//
-//  ContentView.swift
-//  RugbyApp
-//
-//  Created by marcel on 18.11.2026.
-//
-
 import SwiftUI
 
 struct MatchRowView: View {
@@ -27,8 +20,8 @@ struct MatchRowView: View {
                         .hour()
                         .minute()
                 ))
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.7))
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
@@ -48,7 +41,7 @@ struct MatchRowView: View {
                     .foregroundStyle(.white)
                     .font(.system(size: 24, weight: .semibold))
                     .multilineTextAlignment(.center)
-                    .frame(width: 80)
+                    .frame(width: 88)
                 HStack {
                     Text(match.awayTeam.name)
                         .foregroundStyle(.white)

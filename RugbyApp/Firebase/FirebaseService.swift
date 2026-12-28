@@ -17,7 +17,7 @@ final class FirebaseService {
             for match in matches[startIndex..<endIndex] {
                 let data = try encoder.encode(match)
                 let document = db.collection(matchesCollection).document(match.id)
-                batch.setData(data, forDocument: document)
+                batch.setData(data, forDocument: document, merge: true)
             }
             try await batch.commit()
         }
@@ -27,8 +27,12 @@ final class FirebaseService {
         let matches = try snapshot.documents.map {
             document in try document.data(as: Match.self)
         }
-        return matches
+        let filteredMatches = matches.filter { match in
+            RugbyTournamentFilter.contains(match.tournament)
+        }
+        return filteredMatches
     }
+
     func saveTournaments(_ tournaments: [Tournament]) async throws {
         let encoder = Firestore.Encoder()
 

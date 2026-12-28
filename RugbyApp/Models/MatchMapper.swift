@@ -1,9 +1,3 @@
-//
-//  MatchMapper.swift
-//  RugbyApp
-//
-//  Created by marcel on 02.12.2026.
-//
 
 import Foundation
 
@@ -50,9 +44,11 @@ enum MatchMapper {
             "krasnyjyar": MatchesData.krasnyjYar,
             "красныйяр": MatchesData.krasnyjYar,
             
-            "kuban": MatchesData.kuban,
+            "skkkkuban": MatchesData.kuban,
             "кубань": MatchesData.kuban,
             "скккубань": MatchesData.kuban,
+            "bogatyri": MatchesData.kuban,
+            "богатыри": MatchesData.kuban,
             
             "vva": MatchesData.vva,
             "vvapodmoskove": MatchesData.vva,
@@ -70,8 +66,79 @@ enum MatchMapper {
             "baltijskijshtorm": MatchesData.shtorm,
             "балтийскийшторм": MatchesData.shtorm,
             
+            "baltijskijshtorm2": MatchesData.shtorm,
+            "балтийскийшторм2": MatchesData.shtorm,
+            
             "lokomotiv": MatchesData.lokomotiv,
-            "локомотив": MatchesData.lokomotiv
+            "локомотив": MatchesData.lokomotiv,
+            
+            "slavamar": MatchesData.slava,
+            "слава": MatchesData.slava,
+            "slava": MatchesData.slava,
+            "славамар": MatchesData.slava,
+            
+            "mgtu": MatchesData.mgtu,
+            "мгту": MatchesData.mgtu,
+            
+            "rotor": MatchesData.rotor,
+            "ротор": MatchesData.rotor,
+            
+            "primorets": MatchesData.primorets,
+            "приморец": MatchesData.primorets,
+            "primoretsolimpiyskiyenadezhdy": MatchesData.primorets,
+            "приморецолимпийскиенадежды": MatchesData.primorets,
+            
+            "cska": MatchesData.cska,
+            "цска": MatchesData.cska,
+            
+            "spartak": MatchesData.spartak,
+            "спартак": MatchesData.spartak,
+            
+            "mar": MatchesData.mar,
+            "мар": MatchesData.mar,
+            "moskovskayaakademiyaregbi": MatchesData.mar,
+            
+            "himik": MatchesData.himik,
+            "химик": MatchesData.himik,
+            
+            "sibir": MatchesData.sibir,
+            "сибирь": MatchesData.sibir,
+            
+            "mardinamo": MatchesData.dinamo,
+            "мардинамо": MatchesData.dinamo,
+            "dinamomar": MatchesData.dinamo,
+            "динамомар": MatchesData.dinamo,
+            
+            "marslava": MatchesData.slava,
+            "марслава": MatchesData.slava,
+            
+            "msrtlmk": MatchesData.msrt,
+            "мсртлмк": MatchesData.msrt,
+            "msrt": MatchesData.msrt,
+            "мсрт": MatchesData.msrt,
+            
+            "enisejstmm": MatchesData.enisej,
+            "енисейстмм": MatchesData.enisej,
+            
+            "krasnyjyarm": MatchesData.krasnyjYar,
+            "красныйярм": MatchesData.krasnyjYar,
+            
+            "vvam": MatchesData.vva,
+            "vvapodmoskovem": MatchesData.vva,
+            "вваподмосковьем": MatchesData.vva,
+            
+            "lokomotivm": MatchesData.lokomotiv,
+            "локомотивм": MatchesData.lokomotiv,
+            
+            "universitet": MatchesData.universitet,
+            "университет": MatchesData.universitet,
+            
+            "sbornayasanktpeterburga": MatchesData.spb,
+            "сборнаясанктпетербурга": MatchesData.spb,
+            
+            "krasnodarskijkraj": MatchesData.krasnodar,
+            "краснодарскийкрай": MatchesData.krasnodar
+            
         ]
         guard let team = teams[normalizedName] else {
             throw MapperError.unknownTeam(sourceName)
@@ -90,13 +157,13 @@ enum MatchMapper {
         guard let url = URL(string: sourceURL) else {
             throw MapperError.invalidURL(sourceURL)
         }
-
+        
         let id = url.lastPathComponent
-
+        
         guard !id.isEmpty, id != "/" else {
             throw MapperError.invalidURL(sourceURL)
         }
-
+        
         return id
     }
     static func parseDate(_ value: String) throws -> Date {

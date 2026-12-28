@@ -38,7 +38,7 @@
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1FCEC7D530AD129400B6CB7D /* RugbyApp */ = {
+		1F78445930E15DAD0059DDBA /* RugbyApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				9F5E3F2130CD880A00316D42 /* Exceptions for "RugbyApp" folder in "RugbyApp" target */,
@@ -73,7 +73,7 @@
 		1FCEC7CA30AD129400B6CB7D = {
 			isa = PBXGroup;
 			children = (
-				1FCEC7D530AD129400B6CB7D /* RugbyApp */,
+				1F78445930E15DAD0059DDBA /* RugbyApp */,
 				1FCEC7D430AD129400B6CB7D /* Products */,
 				1F94AB7B30C1F23600052A2A /* Recovered References */,
 			);
@@ -108,7 +108,7 @@
 			buildRules = (
 			);
 			fileSystemSynchronizedGroups = (
-				1FCEC7D530AD129400B6CB7D /* RugbyApp */,
+				1F78445930E15DAD0059DDBA /* RugbyApp */,
 			);
 			name = RugbyApp;
 			packageProductDependencies = (
