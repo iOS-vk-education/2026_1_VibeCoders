@@ -45,7 +45,6 @@ struct MatchListView: View {
                     
                 } else {
                     ScrollView {
-<<<<<<< HEAD
                         LazyVStack(spacing: 2) {
                             
                             if viewModel.filterViewModel.hasActiveFilters {
@@ -55,10 +54,6 @@ struct MatchListView: View {
                             }
                             
                             if viewModel.filterViewModel.filteredAndSortedMatches.isEmpty {
-=======
-                        LazyVStack(spacing: 0) {
-                            ForEach(viewModel.matches) { match in
->>>>>>> origin/dev
                                 
                                 VStack(spacing: 12) {
                                     Image(systemName: "magnifyingglass")
@@ -167,6 +162,7 @@ struct MatchListView: View {
             }
         }
         .preferredColorScheme(.dark)
+
     }
 }
 
