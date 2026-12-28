@@ -31,4 +31,16 @@ struct Statistics: Codable {
     let home: TeamStatistics
     let away: TeamStatistics
     
+    var hasRealData: Bool {
+        let teams = [home, away]
+
+        return teams.contains { team in
+            !team.tries.isEmpty ||
+            !team.conversions.isEmpty ||
+            !team.penaltyKicks.isEmpty ||
+            team.yellowCardsCount > 0 ||
+            team.redCardsCount > 0 ||
+            team.dropGoalsCount > 0
+        }
+    }
 }

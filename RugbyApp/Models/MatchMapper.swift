@@ -44,9 +44,12 @@ enum MatchMapper {
             "krasnyjyar": MatchesData.krasnyjYar,
             "красныйяр": MatchesData.krasnyjYar,
             
-            "skkkkuban": MatchesData.kuban,
+            "skkkuban": MatchesData.kuban,
             "кубань": MatchesData.kuban,
             "скккубань": MatchesData.kuban,
+            "сскккубань": MatchesData.kuban,
+            "sskkkuban": MatchesData.kuban,
+            "skkkkuban": MatchesData.kuban,
             "bogatyri": MatchesData.kuban,
             "богатыри": MatchesData.kuban,
             
@@ -62,6 +65,8 @@ enum MatchMapper {
             
             "zastava7": MatchesData.zastava,
             "застава7": MatchesData.zastava,
+            "narvskayazastava": MatchesData.zastava,
+            "нарвскаязастава": MatchesData.zastava,
             
             "baltijskijshtorm": MatchesData.shtorm,
             "балтийскийшторм": MatchesData.shtorm,
