@@ -4,12 +4,10 @@ import SwiftUI
 struct StatisticsView: View {
     
     let match: Match
-    @State private var statistics: Statistics?
-    @State private var isLoading = true
-    @State private var errorMessage: String?
-
+    let statistics: Statistics
+    
     private var displayedStatistics: Statistics {
-        statistics ?? StatisticsData.demoStatistics
+        statistics
     }
     
     private let backgroundColor = Color(
@@ -19,24 +17,6 @@ struct StatisticsView: View {
     )
     
     private let cardColor = Color.white.opacity(0.08)
-    
-    @MainActor
-    private func loadStatistics() async {
-
-        isLoading = true
-        defer {
-            isLoading = false
-        }
-
-        do {
-            statistics = try await FirebaseService.shared.fetchMatchStatistics(
-                matchId: match.id
-            )
-
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
     
     var body: some View {
         
@@ -119,9 +99,6 @@ struct StatisticsView: View {
         .background(backgroundColor.ignoresSafeArea())
         .navigationTitle("Статистика")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            await loadStatistics()
-        }
     }
     
 }

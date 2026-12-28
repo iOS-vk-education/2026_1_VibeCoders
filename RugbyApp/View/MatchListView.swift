@@ -114,8 +114,13 @@ struct MatchListView: View {
             .navigationTitle("Результаты")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $viewModel.isStatisticsPresented) {
-                if let match = viewModel.selectedMatch {
-                    StatisticsView(match: match)
+                if let match = viewModel.selectedMatch,
+                   let statistics = viewModel.selectedStatistics {
+
+                    StatisticsView(
+                        match: match,
+                        statistics: statistics
+                    )
                 }
             }
             

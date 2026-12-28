@@ -61,6 +61,16 @@ final class RugbyStatisticsImporter {
                     awayTeamName: match.secondTeam
                 )
 
+                guard statistics.hasRealData else {
+                    print("""
+                    ℹ️ У матча нет статистики.
+                    Это не считается ошибкой загрузки.
+                    Матч: \(match.firstTeam) — \(match.secondTeam)
+                    """)
+
+                    continue
+                }
+
                 try await FirebaseService.shared.saveMatchStatistics(
                     statistics: statistics,
                     matchId: documentID
@@ -91,5 +101,11 @@ final class RugbyStatisticsImporter {
         Ошибок: \(failedCount)
         ===============================
         """)
+        if failedCount == championshipMatches.count {
+            throw StatisticsImportError.incompleteImport(
+                saved: savedCount,
+                failed: failedCount
+            )
+        }
     }
 }

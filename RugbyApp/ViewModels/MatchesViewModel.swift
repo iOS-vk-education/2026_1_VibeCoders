@@ -54,11 +54,29 @@ final class MatchesViewModel: ObservableObject {
     @Published var filterViewModel: MatchFilterViewModel
     
     @Published var selectedMatch: Match?
+    @Published var selectedStatistics: Statistics?
     @Published var isStatisticsPresented = false
     @Published var statisticsError: String?
 
+    @Published var isLoadingStatistics = false
+    @Published var loadingStatisticsMatchID: String?
     func openStatistics(for match: Match) async {
+
+        guard !isLoadingStatistics else {
+            return
+        }
+
+        isLoadingStatistics = true
+        loadingStatisticsMatchID = match.id
+
+        defer {
+            isLoadingStatistics = false
+            loadingStatisticsMatchID = nil
+        }
+
         do {
+            print("Загружаем статистику матча: \(match.id)")
+
             let statistics = try await FirebaseService.shared
                 .fetchMatchStatistics(matchId: match.id)
 
@@ -68,6 +86,7 @@ final class MatchesViewModel: ObservableObject {
             }
 
             selectedMatch = match
+            selectedStatistics = statistics
             isStatisticsPresented = true
 
         } catch {
@@ -97,8 +116,6 @@ final class MatchesViewModel: ObservableObject {
         await loadFromFirebase()
 
         startBackgroundRefreshIfNeeded()
-        
-        startStatisticsRefreshIfNeeded()
     }
 
 
@@ -211,6 +228,8 @@ final class MatchesViewModel: ObservableObject {
             do {
                 try await RugbyStatisticsImporter.shared.import2026Statistics()
 
+                try Task.checkCancellation()
+
                 UserDefaults.standard.set(
                     Date(),
                     forKey: statisticsLastRefreshKey
@@ -219,7 +238,11 @@ final class MatchesViewModel: ObservableObject {
                 print("Дата успешного обновления статистики сохранена")
 
             } catch {
-                print("Ошибка обновления статистики: \(error)")
+                print("""
+                ❌ Обновление статистики не завершено.
+                Дата последнего успешного обновления не изменена.
+                Причина: \(error.localizedDescription)
+                """)
             }
         }
     }

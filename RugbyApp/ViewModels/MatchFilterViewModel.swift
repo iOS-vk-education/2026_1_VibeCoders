@@ -113,7 +113,7 @@ final class MatchFilterViewModel: ObservableObject{
     var groupedMatches: [MatchMonthGroup] {
         let calendar = Calendar.current
         
-        var groupedByMonth = Dictionary(
+        let groupedByMonth = Dictionary(
             grouping: filteredAndSortedMatches
         ) {
             match in
