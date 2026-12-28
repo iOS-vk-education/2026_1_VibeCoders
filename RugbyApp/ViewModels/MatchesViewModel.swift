@@ -116,6 +116,8 @@ final class MatchesViewModel: ObservableObject {
         await loadFromFirebase()
 
         startBackgroundRefreshIfNeeded()
+        
+        startStatisticsRefreshIfNeeded()
     }
 
 
