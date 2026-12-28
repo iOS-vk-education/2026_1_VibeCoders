@@ -3,7 +3,6 @@ import SwiftUI
 struct TournamentListView: View {
     @StateObject private var viewModel = TournamentsViewModel()
 
-    ///тест
     private let previewTournaments: [Tournament]?
 
     init(previewTournaments: [Tournament]? = nil) {
@@ -47,7 +46,6 @@ struct TournamentListView: View {
                     .multilineTextAlignment(.center)
                     .padding()
 
-                // } else if viewModel.tournaments.isEmpty {
                 } else if tournaments.isEmpty {
                     Text("Турниров пока нет")
                         .foregroundStyle(.white)
@@ -55,7 +53,6 @@ struct TournamentListView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: 12) {
-                            // ForEach(viewModel.tournaments) { tournament in
                             ForEach(tournaments) { tournament in
                                 NavigationLink {
                                     TournamentTablesView(tournament: tournament)
@@ -82,7 +79,6 @@ struct TournamentListView: View {
             if previewTournaments == nil {
                 await viewModel.loadFromFirebase()
             }
-            //await viewModel.loadFromFirebase()
         }
     }
 }
@@ -129,82 +125,345 @@ private struct TournamentTablesView: View {
     }
 }
 
+
 private struct TournamentTableContentView: View {
+
     let table: TournamentTable
 
-    var body: some View {
-        VStack(spacing: 0) {
-            header
+    private let backgroundColor = Color(
+        red: 0.09,
+        green: 0.16,
+        blue: 0.29
+    )
 
-            ForEach(
-                table.rows.sorted(by: { $0.place < $1.place }),
-                id: \.teamName
-            ) { row in
-                teamRow(row)
+    var body: some View {
+        GeometryReader { geometry in
+
+            let scale = min(
+                max(geometry.size.width / 390, 0.82),
+                1.15
+            )
+
+            let placeWidth: CGFloat = 24 * scale
+            let gamesWidth: CGFloat = 31 * scale
+            let winsWidth: CGFloat = 31 * scale
+            let differenceWidth: CGFloat = 43 * scale
+            let bonusWidth: CGFloat = 31 * scale
+            let pointsWidth: CGFloat = 35 * scale
+
+            let teamWidth = max(
+                85 * scale,
+                geometry.size.width
+                - placeWidth
+                - gamesWidth
+                - winsWidth
+                - differenceWidth
+                - bonusWidth
+                - pointsWidth
+            )
+
+            VStack(spacing: 0) {
+
+                header(
+                    placeWidth: placeWidth,
+                    teamWidth: teamWidth,
+                    gamesWidth: gamesWidth,
+                    winsWidth: winsWidth,
+                    differenceWidth: differenceWidth,
+                    bonusWidth: bonusWidth,
+                    pointsWidth: pointsWidth,
+                    scale: scale
+                )
+
+                Rectangle()
+                    .fill(Color.white.opacity(0.13))
+                    .frame(height: 1)
+
+                ForEach(
+                    table.rows.sorted(by: { $0.place < $1.place }),
+                    id: \.teamName
+                ) { row in
+
+                    teamRow(
+                        row,
+                        placeWidth: placeWidth,
+                        teamWidth: teamWidth,
+                        gamesWidth: gamesWidth,
+                        winsWidth: winsWidth,
+                        differenceWidth: differenceWidth,
+                        bonusWidth: bonusWidth,
+                        pointsWidth: pointsWidth,
+                        scale: scale
+                    )
+
+                    if row.teamName != table.rows
+                        .sorted(by: { $0.place < $1.place })
+                        .last?.teamName {
+
+                        Rectangle()
+                            .fill(Color.white.opacity(0.07))
+                            .frame(height: 1)
+                    }
+                }
+            }
+            .background(backgroundColor)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(
+                        Color.white.opacity(0.08),
+                        lineWidth: 1
+                    )
             }
         }
-        .background(Color.white.opacity(0.1))
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.horizontal, 4)
+        .frame(height: CGFloat(table.rows.count) * 55 + 42)
+        .padding(.horizontal, 12)
     }
 
-    private var header: some View {
-        HStack(spacing: 0) {
-            cell("М", width: 20)
-            cell("Команда", width: 128)
-            cell("И", width: 22)
-            cell("В", width: 22)
-            cell("Н", width: 22)
-            cell("П", width: 22)
-            cell("+", width: 27)
-            cell("−", width: 27)
-            cell("РИО", width: 36)
-            cell("Б", width: 22)
-            cell("О", width: 27)
-        }
-        .font(.system(size: 9, weight: .bold))
-        .foregroundStyle(.white.opacity(0.7))
-    }
+    // MARK: - Header
 
-    private func teamRow(_ row: TournamentTeamData) -> some View {
-        HStack(spacing: 0) {
-            cell("\(row.place)", width: 20)
-            teamCell(row.teamName)
-            cell("\(row.games)", width: 22)
-            cell("\(row.wins)", width: 22)
-            cell("\(row.draws)", width: 22)
-            cell("\(row.losses)", width: 22)
-            cell("\(row.pointsFor)", width: 27)
-            cell("\(row.pointsAgainst)", width: 27)
-            cell("\(row.pointsDifference)", width: 36)
-            cell("\(row.bonusPoints)", width: 22)
-            cell("\(row.tablePoints)", width: 27)
-        }
-        .font(.system(size: 10))
-        .foregroundStyle(.white)
-    }
-
-    private func teamCell(_ name: String) -> some View {
-        Text(name)
-            .lineLimit(2)
-            .multilineTextAlignment(.center)
-            .frame(width: 128, height: 38, alignment: .center)
-            .border(Color.white.opacity(0.25), width: 0.5)
-    }
-
-    private func cell(
-        _ text: String,
-        width: CGFloat,
-        alignment: Alignment = .center
+    private func header(
+        placeWidth: CGFloat,
+        teamWidth: CGFloat,
+        gamesWidth: CGFloat,
+        winsWidth: CGFloat,
+        differenceWidth: CGFloat,
+        bonusWidth: CGFloat,
+        pointsWidth: CGFloat,
+        scale: CGFloat
     ) -> some View {
-        Text(text)
+
+        HStack(spacing: 0) {
+
+            headerCell("М", width: placeWidth)
+
+            Text("КОМАНДА")
+                .font(.system(
+                    size: 9 * scale,
+                    weight: .bold
+                ))
+                .foregroundStyle(.white.opacity(0.55))
+                .frame(
+                    width: teamWidth,
+                    alignment: .leading
+                )
+
+            headerCell("И", width: gamesWidth)
+            headerCell("В", width: winsWidth)
+            headerCell("Р/О", width: differenceWidth)
+            headerCell("Б", width: bonusWidth)
+            headerCell("О", width: pointsWidth)
+        }
+        .frame(height: 42)
+        .padding(.horizontal, 5)
+    }
+
+    // MARK: - Team row
+
+    private func teamRow(
+        _ row: TournamentTeamData,
+        placeWidth: CGFloat,
+        teamWidth: CGFloat,
+        gamesWidth: CGFloat,
+        winsWidth: CGFloat,
+        differenceWidth: CGFloat,
+        bonusWidth: CGFloat,
+        pointsWidth: CGFloat,
+        scale: CGFloat
+    ) -> some View {
+
+        HStack(spacing: 0) {
+
+            // Место
+
+            Text("\(row.place)")
+                .font(.system(
+                    size: 13 * scale,
+                    weight: .bold
+                ))
+                .foregroundStyle(
+                    row.place == 1
+                    ? Color(red: 1, green: 0.78, blue: 0.36)
+                    : .white.opacity(0.8)
+                )
+                .frame(width: placeWidth)
+
+            // Команда и герб
+
+            HStack(spacing: 6 * scale) {
+
+                teamLogo(
+                    for: row.teamName,
+                    size: 50 * scale
+                )
+
+                Text(row.teamName)
+                    .font(.system(
+                        size: 40 * scale,
+                        weight: .semibold
+                    ))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.leading)
+                    .frame(
+                        maxWidth: .infinity,
+                        alignment: .leading
+                    )
+            }
+            .frame(width: teamWidth, alignment: .leading)
+
+            // Сыгранные игры
+
+            valueCell(
+                "\(row.games)",
+                width: gamesWidth,
+                scale: scale
+            )
+
+            // Выигрыши
+
+            valueCell(
+                "\(row.wins)",
+                width: winsWidth,
+                scale: scale
+            )
+
+            // Разница очков
+
+            valueCell(
+                row.pointsDifference > 0
+                ? "+\(row.pointsDifference)"
+                : "\(row.pointsDifference)",
+                width: differenceWidth,
+                scale: scale
+            )
+
+            // Бонусные очки
+
+            valueCell(
+                "\(row.bonusPoints)",
+                width: bonusWidth,
+                scale: scale
+            )
+
+            // Турнирные очки
+
+            Text("\(row.tablePoints)")
+                .font(.system(
+                    size: 13 * scale,
+                    weight: .heavy
+                ))
+                .foregroundStyle(
+                    Color(red: 0.45, green: 0.78, blue: 1)
+                )
+                .frame(width: pointsWidth)
+        }
+        .padding(.horizontal, 5)
+        .frame(height: 55)
+    }
+
+    // MARK: - Cells
+
+    private func headerCell(
+        _ title: String,
+        width: CGFloat
+    ) -> some View {
+
+        Text(title)
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(.white.opacity(0.55))
+            .frame(width: width)
+    }
+
+    private func valueCell(
+        _ value: String,
+        width: CGFloat,
+        scale: CGFloat
+    ) -> some View {
+
+        Text(value)
+            .font(.system(
+                size: 10 * scale,
+                weight: .medium
+            ))
+            .foregroundStyle(.white.opacity(0.9))
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .frame(width: width, height: 38, alignment: alignment)
-            .border(Color.white.opacity(0.25), width: 0.5)
+            .minimumScaleFactor(0.7)
+            .frame(width: width)
+    }
+
+    // MARK: - Team logo
+
+    private func teamLogo(
+        for teamName: String,
+        size: CGFloat
+    ) -> some View {
+
+        Group {
+            if let assetName = teamLogoAssetName(
+                for: teamName
+            ) {
+
+                Image(assetName)
+                    .resizable()
+                    .scaledToFit()
+
+            } else {
+
+                Image(systemName: "shield.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(.white.opacity(0.35))
+                    .padding(4)
+            }
+        }
+        .frame(width: size, height: size)
+        .padding(2)
+    }
+
+    // MARK: - Logo assets
+
+    private func teamLogoAssetName(
+        for name: String
+    ) -> String? {
+
+        switch name.lowercased() {
+
+        case "Динамо":
+            return "Dinamo"
+
+        case "Стрела", "стрела":
+            return "Strela"
+
+        case "Енисей-СТМ", "енисей":
+            return "Enisej"
+
+        case "Красный яр":
+            return "KrasnyYar"
+
+        case "Кубань":
+            return "Kuban"
+
+        case "ВВА":
+            return "VVA"
+
+        case "Липецк":
+            return "Lipeck"
+
+        case "Таганрог":
+            return "Taganrog"
+
+        case "Застава-7":
+            return "Zastava"
+
+        default:
+            return nil
+        }
     }
 }
 
+
 #Preview {
-    ContentView()
+    TournamentListView()
 }

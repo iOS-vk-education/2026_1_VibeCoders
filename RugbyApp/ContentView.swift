@@ -18,7 +18,7 @@ struct ContentView: View {
                     }
                 TournamentListView(previewTournaments: MockTournaments.items)
                     .tabItem {
-                        Label("Турниры", systemImage: "trophy.fill")
+                        Label("Таблицы", systemImage: "chart.bar.xaxis")
                     }
             }
         }
