@@ -59,4 +59,5 @@ final class FirebaseService {
 
         return try document.data(as: Statistics.self)
     }
+    
 }

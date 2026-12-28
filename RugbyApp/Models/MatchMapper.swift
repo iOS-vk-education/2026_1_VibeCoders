@@ -49,6 +49,7 @@ enum MatchMapper {
             "скккубань": MatchesData.kuban,
             "сскккубань": MatchesData.kuban,
             "sskkkuban": MatchesData.kuban,
+            "skkkkuban": MatchesData.kuban,
             "bogatyri": MatchesData.kuban,
             "богатыри": MatchesData.kuban,
             

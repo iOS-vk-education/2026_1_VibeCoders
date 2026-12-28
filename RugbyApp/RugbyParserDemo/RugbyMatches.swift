@@ -322,6 +322,7 @@ enum RugbyMatches {
                     continue
                 }
                 
+
                 guard let link = try card.select("a.match_preview-link[href]").first() else {
                     print("Пропущен матч: нет ссылки")
                     continue
@@ -347,12 +348,15 @@ enum RugbyMatches {
                 let id = try link.absUrl("href")
                 let firstTeam = try teams[0].select("span").text()
                 let secondTeam = try teams[1].select("span").text()
+                
                 let roundText = details.size() >= 2
                     ? try details[1].text()
                     : ""
 
                 let round: String? = {
-                    let value = roundText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let value = roundText.trimmingCharacters(
+                        in: .whitespacesAndNewlines
+                    )
 
                     guard !value.isEmpty, value != "-" else {
                         return nil
@@ -360,6 +364,7 @@ enum RugbyMatches {
 
                     return value
                 }()
+                
                 let dateText = try date.text()
                 
                 guard !id.isEmpty,
