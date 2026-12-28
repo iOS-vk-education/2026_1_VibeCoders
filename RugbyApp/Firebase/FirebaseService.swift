@@ -32,24 +32,32 @@ final class FirebaseService {
         }
         return filteredMatches
     }
+    
+    func saveMatchStatistics(
+        statistics: Statistics,
+        matchId: String
+    ) async throws {
 
-    func saveTournaments(_ tournaments: [Tournament]) async throws {
-        let encoder = Firestore.Encoder()
+        let data = try Firestore.Encoder().encode(statistics)
 
-        for tournament in tournaments {
-            let data = try encoder.encode(tournament)
-            let document = db.collection(tournamentsCollection).document(tournament.id)
-            try await document.setData(data)
-        }
+        try await db.collection("matchStatistics")
+            .document(matchId)
+            .setData(data, merge: true)
     }
+    
+    func fetchMatchStatistics(
+        matchId: String
+    ) async throws -> Statistics? {
 
-    func fetchTournaments() async throws -> [Tournament] {
-        let snapshot = try await db.collection(tournamentsCollection)
-            .order(by: "name")
-            .getDocuments()
+        let document = try await db.collection("matchStatistics")
+            .document(matchId)
+            .getDocument()
 
-        return try snapshot.documents.map { document in
-            try document.data(as: Tournament.self)
+        guard document.exists else {
+            return nil
         }
+
+        return try document.data(as: Statistics.self)
     }
+    
 }
