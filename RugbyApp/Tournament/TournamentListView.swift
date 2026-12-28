@@ -37,7 +37,7 @@ struct TournamentListView: View {
 
                         Button("Попробовать снова") {
                             Task {
-                                await viewModel.loadFromFirebase()
+                                await viewModel.loadTournaments()
                             }
                         }
                         .buttonStyle(.borderedProminent)
@@ -66,7 +66,7 @@ struct TournamentListView: View {
                     }
                     .refreshable {
                         if previewTournaments == nil {
-                            await viewModel.loadFromFirebase()
+                            await viewModel.loadTournaments()
                         }
                     }
                 }
@@ -77,7 +77,7 @@ struct TournamentListView: View {
         .preferredColorScheme(.dark)
         .task {
             if previewTournaments == nil {
-                await viewModel.loadFromFirebase()
+                await viewModel.loadTournaments()
             }
         }
     }
@@ -220,7 +220,6 @@ private struct TournamentTableContentView: View {
         .padding(.horizontal, 12)
     }
 
-    // MARK: - Header
 
     private func header(
         placeWidth: CGFloat,
@@ -258,7 +257,6 @@ private struct TournamentTableContentView: View {
         .padding(.horizontal, 5)
     }
 
-    // MARK: - Team row
 
     private func teamRow(
         _ row: TournamentTeamData,
@@ -274,7 +272,7 @@ private struct TournamentTableContentView: View {
 
         HStack(spacing: 0) {
 
-            // Место
+        
 
             Text("\(row.place)")
                 .font(.system(
@@ -288,8 +286,7 @@ private struct TournamentTableContentView: View {
                 )
                 .frame(width: placeWidth)
 
-            // Команда и герб
-
+        
             HStack(spacing: 6 * scale) {
 
                 teamLogo(
@@ -313,7 +310,7 @@ private struct TournamentTableContentView: View {
             }
             .frame(width: teamWidth, alignment: .leading)
 
-            // Сыгранные игры
+       
 
             valueCell(
                 "\(row.games)",
@@ -321,7 +318,7 @@ private struct TournamentTableContentView: View {
                 scale: scale
             )
 
-            // Выигрыши
+          
 
             valueCell(
                 "\(row.wins)",
@@ -329,7 +326,7 @@ private struct TournamentTableContentView: View {
                 scale: scale
             )
 
-            // Разница очков
+          
 
             valueCell(
                 row.pointsDifference > 0
@@ -339,7 +336,7 @@ private struct TournamentTableContentView: View {
                 scale: scale
             )
 
-            // Бонусные очки
+           
 
             valueCell(
                 "\(row.bonusPoints)",
@@ -347,7 +344,7 @@ private struct TournamentTableContentView: View {
                 scale: scale
             )
 
-            // Турнирные очки
+         
 
             Text("\(row.tablePoints)")
                 .font(.system(
@@ -363,7 +360,7 @@ private struct TournamentTableContentView: View {
         .frame(height: 55)
     }
 
-    // MARK: - Cells
+  
 
     private func headerCell(
         _ title: String,
@@ -393,7 +390,7 @@ private struct TournamentTableContentView: View {
             .frame(width: width)
     }
 
-    // MARK: - Team logo
+ 
 
     private func teamLogo(
         for teamName: String,

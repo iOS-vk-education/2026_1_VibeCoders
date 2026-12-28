@@ -16,9 +16,13 @@ struct ContentView: View {
                     .tabItem {
                         Label("Матчи", systemImage: "sportscourt.fill")
                     }
-                TournamentListView(previewTournaments: MockTournaments.items)
+                TournamentListView()
                     .tabItem {
                         Label("Таблицы", systemImage: "chart.bar.xaxis")
+                    }
+                ShopView()
+                    .tabItem {
+                        Label("Магазин", systemImage: "bag.fill")
                     }
             }
         }
